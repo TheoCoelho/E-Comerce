@@ -1,0 +1,31 @@
+<div class="compras-page">
+  <h2>Minhas Compras</h2>
+
+  {{#if compras}}
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Data</th>
+        <th>Total</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each compras}}
+      <tr>
+        <td>#{{id}}</td>
+        <td>{{data}}</td>
+        <td>R$ {{total}}</td>
+        <td>
+          <a href="/consumidor/compra/{{id}}" class="btn btn-small">Ver Detalhes</a>
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="mensagem-vazia">Você ainda não realizou nenhuma compra.</p>
+  <a href="/consumidor" class="btn btn-primary">Ver Jogadores</a>
+  {{/if}}
+</div>

@@ -1,0 +1,38 @@
+<div class="home">
+  <section class="hero">
+    <h2>Bem-vindo ao Mercado da Bola</h2>
+    <p>Compre e venda jogadores de futebol</p>
+    <div class="cta-buttons">
+      {{#unless usuario}}
+        <a href="/login" class="btn btn-primary">Começar</a>
+      {{else}}
+        {{#if (eq usuario.tipo 'consumidor')}}
+          <a href="/consumidor" class="btn btn-primary">Ver Jogadores</a>
+        {{else}}
+          <a href="/vendedor" class="btn btn-primary">Painel do Vendedor</a>
+        {{/if}}
+      {{/unless}}
+    </div>
+  </section>
+
+  {{#if jogadores}}
+  <section class="destaque">
+    <h3>Jogadores em Destaque</h3>
+    <div class="produtos-grid">
+      {{#each jogadores}}
+      <div class="produto-card">
+        <img src="{{foto}}" alt="{{nome}}">
+        <h4>{{nome}}</h4>
+        <p class="time">{{time}} - {{posicoes}}</p>
+        <p class="preco">R$ {{preco}}</p>
+        {{#if ../usuario}}
+          {{#if (eq ../usuario.tipo 'consumidor')}}
+            <a href="/consumidor/jogador/{{id}}" class="btn btn-small">Ver Detalhes</a>
+          {{/if}}
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+  </section>
+  {{/if}}
+</div>

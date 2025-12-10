@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}}</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="container">
+        <h1><a href="/">⚽ Mercado da Bola</a></h1>
+        <ul class="nav-links">
+          {{#if usuario}}
+            {{#if (eq usuario.tipo 'vendedor')}}
+              <li><a href="/vendedor">Painel</a></li>
+              <li><a href="/vendedor/jogadores">Jogadores</a></li>
+              <li><a href="/vendedor/categorias">Categorias</a></li>
+            {{else}}
+              <li><a href="/consumidor">Jogadores</a></li>
+              <li><a href="/consumidor/compras">Minhas Compras</a></li>
+              <li>
+                <a href="/consumidor/carrinho">
+                  🛒 Carrinho 
+                  <span class="carrinho-badge" id="carrinho-quantidade">{{quantidadeCarrinho}}</span>
+                </a>
+              </li>
+            {{/if}}
+            <li><a href="/logout">Sair</a></li>
+          {{else}}
+            <li><a href="/login">Entrar</a></li>
+          {{/if}}
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    {{{body}}}
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 Mercado da Bola - Sistema de E-commerce</p>
+    </div>
+  </footer>
+
+  <script src="/js/carrinho.js"></script>
+</body>
+</html>

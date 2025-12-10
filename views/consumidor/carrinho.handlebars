@@ -1,0 +1,144 @@
+<div class="carrinho-page">
+  <h2>Carrinho de Compras</h2>
+
+  {{#if itens}}
+  <table class="tabela carrinho-tabela">
+    <thead>
+      <tr>
+        <th>Jogador</th>
+        <th>Time</th>
+        <th>Preço Unitário</th>
+        <th>Quantidade</th>
+        <th>Subtotal</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each itens}}
+      <tr id="item-{{jogador.id}}">
+        <td>{{jogador.nome}}</td>
+        <td>{{jogador.time}}</td>
+        <td>R$ {{jogador.preco}}</td>
+        <td>
+          <form class="form-quantidade" data-jogador-id="{{jogador.id}}">
+            <input type="number" 
+                   class="quantidade-input" 
+                   value="{{quantidade}}" 
+                   min="1" 
+                   max="{{jogador.estoque}}"
+                   data-jogador-id="{{jogador.id}}">
+            <button type="submit" class="btn btn-small">Atualizar</button>
+          </form>
+          <noscript>
+            <form action="/carrinho/atualizar-quantidade-form" method="POST">
+              <input type="hidden" name="jogadorId" value="{{jogador.id}}">
+              <input type="number" name="quantidade" value="{{quantidade}}" min="1" max="{{jogador.estoque}}">
+              <button type="submit" class="btn btn-small">Atualizar</button>
+            </form>
+          </noscript>
+        </td>
+        <td class="subtotal" data-jogador-id="{{jogador.id}}">R$ {{subtotal}}</td>
+        <td>
+          <button class="btn btn-small btn-danger btn-remover" data-jogador-id="{{jogador.id}}">Remover</button>
+          <noscript>
+            <form action="/carrinho/remover-form" method="POST" style="display:inline;">
+              <input type="hidden" name="jogadorId" value="{{jogador.id}}">
+              <button type="submit" class="btn btn-small btn-danger">Remover</button>
+            </form>
+          </noscript>
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <div class="carrinho-total">
+    <h3>Total: R$ <span id="total-carrinho">{{total}}</span></h3>
+  </div>
+
+  <div class="carrinho-acoes">
+    <a href="/consumidor" class="btn btn-secondary">Continuar Comprando</a>
+    <form action="/consumidor/finalizar-compra" method="POST">
+      <button type="submit" class="btn btn-primary">Finalizar Compra</button>
+    </form>
+  </div>
+  {{else}}
+  <p class="mensagem-vazia">Seu carrinho está vazio.</p>
+  <a href="/consumidor" class="btn btn-primary">Ver Jogadores</a>
+  {{/if}}
+</div>
+
+<script>
+  // Atualizar quantidade
+  document.querySelectorAll('.form-quantidade').forEach(form => {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const jogadorId = this.dataset.jogadorId;
+      const quantidade = this.querySelector('.quantidade-input').value;
+      
+      fetch('/carrinho/atualizar-quantidade', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ jogadorId, quantidade })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.sucesso) {
+          document.querySelector(`.subtotal[data-jogador-id="${jogadorId}"]`).textContent = `R$ ${data.subtotal}`;
+          document.getElementById('total-carrinho').textContent = data.total;
+          
+          const carrinhoQuantidade = document.getElementById('carrinho-quantidade');
+          if (carrinhoQuantidade) {
+            carrinhoQuantidade.textContent = data.quantidadeCarrinho;
+          }
+        }
+      })
+      .catch(error => console.error('Erro:', error));
+    });
+  });
+
+  // Remover item
+  document.querySelectorAll('.btn-remover').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const jogadorId = this.dataset.jogadorId;
+      
+      if (confirm('Deseja remover este jogador do carrinho?')) {
+        fetch('/carrinho/remover', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ jogadorId })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.sucesso) {
+            document.getElementById(`item-${jogadorId}`).remove();
+            
+            const carrinhoQuantidade = document.getElementById('carrinho-quantidade');
+            if (carrinhoQuantidade) {
+              carrinhoQuantidade.textContent = data.quantidadeCarrinho;
+            }
+            
+            // Recarregar se carrinho ficou vazio
+            if (data.quantidadeCarrinho === 0) {
+              location.reload();
+            } else {
+              // Recalcular total
+              let total = 0;
+              document.querySelectorAll('.subtotal').forEach(subtotal => {
+                const valor = parseFloat(subtotal.textContent.replace('R$ ', ''));
+                total += valor;
+              });
+              document.getElementById('total-carrinho').textContent = total.toFixed(2);
+            }
+          }
+        })
+        .catch(error => console.error('Erro:', error));
+      }
+    });
+  });
+</script>

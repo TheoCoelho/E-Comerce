@@ -1,0 +1,53 @@
+<div class="jogadores-page">
+  <div class="page-header">
+    <h2>Gerenciar Jogadores</h2>
+    <a href="/vendedor/jogadores/novo" class="btn btn-primary">+ Adicionar Jogador</a>
+  </div>
+
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Time</th>
+        <th>Posição</th>
+        <th>Preço</th>
+        <th>Estoque</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each jogadores}}
+      <tr>
+        <td>{{id}}</td>
+        <td>{{nome}}</td>
+        <td>{{time}}</td>
+        <td>{{posicoes}}</td>
+        <td>R$ {{preco}}</td>
+        <td>{{estoque}}</td>
+        <td>
+          {{#if ativo}}
+            <span class="badge badge-success">Ativo</span>
+          {{else}}
+            <span class="badge badge-danger">Inativo</span>
+          {{/if}}
+        </td>
+        <td class="acoes">
+          <a href="/vendedor/jogadores/editar/{{id}}" class="btn btn-small">Editar</a>
+          <a href="/vendedor/jogadores/estoque/{{id}}" class="btn btn-small">Estoque</a>
+          {{#if ativo}}
+            <form action="/vendedor/jogadores/desativar/{{id}}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-small btn-danger">Desativar</button>
+            </form>
+          {{else}}
+            <form action="/vendedor/jogadores/ativar/{{id}}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-small btn-success">Ativar</button>
+            </form>
+          {{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>

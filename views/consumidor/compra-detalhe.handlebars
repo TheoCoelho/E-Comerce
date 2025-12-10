@@ -1,0 +1,39 @@
+<div class="compra-detalhe">
+  <h2>Detalhes da Compra #{{compra.id}}</h2>
+
+  <div class="compra-info">
+    <p><strong>Data:</strong> {{compra.data}}</p>
+    <p><strong>Total:</strong> R$ {{compra.total}}</p>
+  </div>
+
+  <h3>Itens Comprados</h3>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Jogador</th>
+        <th>Quantidade</th>
+        <th>Preço Unitário</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each compra.itens}}
+      <tr>
+        <td>{{jogadorNome}}</td>
+        <td>{{quantidade}}</td>
+        <td>R$ {{preco}}</td>
+        <td>R$ {{subtotal}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <div class="compra-sucesso">
+    <p>✅ Compra realizada com sucesso!</p>
+  </div>
+
+  <div class="compra-acoes">
+    <a href="/consumidor" class="btn btn-primary">Continuar Comprando</a>
+    <a href="/consumidor/compras" class="btn btn-secondary">Ver Minhas Compras</a>
+  </div>
+</div>

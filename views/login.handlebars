@@ -1,0 +1,21 @@
+<div class="login-page">
+  <div class="login-box">
+    <h2>Entrar no Sistema</h2>
+    <form action="/login" method="POST">
+      <div class="form-group">
+        <label>Selecione o tipo de usuário:</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" name="tipo" value="vendedor" required>
+            Vendedor
+          </label>
+          <label>
+            <input type="radio" name="tipo" value="consumidor" required>
+            Consumidor
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+  </div>
+</div>

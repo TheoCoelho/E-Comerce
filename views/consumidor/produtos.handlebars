@@ -1,0 +1,55 @@
+<div class="produtos-page">
+  <h2>Jogadores Disponíveis</h2>
+
+  <div class="filtros">
+    <form action="/consumidor" method="GET" class="filtros-form">
+      <div class="filtro-grupo">
+        <label for="pesquisa">Pesquisar:</label>
+        <input type="text" id="pesquisa" name="pesquisa" value="{{pesquisa}}" placeholder="Nome, time, posição...">
+      </div>
+
+      <div class="filtro-grupo">
+        <label for="categoria">Categoria:</label>
+        <select id="categoria" name="categoria">
+          <option value="">Todas</option>
+          {{#each categorias}}
+            <option value="{{id}}" {{#if (eq ../categoria id)}}selected{{/if}}>
+              {{nome}}
+              {{#if pai}}(subcategoria){{/if}}
+            </option>
+          {{/each}}
+        </select>
+      </div>
+
+      <div class="filtro-grupo">
+        <label for="ordem">Ordenar por:</label>
+        <select id="ordem" name="ordem">
+          <option value="">Padrão</option>
+          <option value="preco-asc" {{#if (eq ordem 'preco-asc')}}selected{{/if}}>Preço (menor para maior)</option>
+          <option value="preco-desc" {{#if (eq ordem 'preco-desc')}}selected{{/if}}>Preço (maior para menor)</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+    </form>
+  </div>
+
+  {{#if jogadores}}
+  <div class="produtos-grid">
+    {{#each jogadores}}
+    <div class="produto-card">
+      <img src="{{foto}}" alt="{{nome}}">
+      <h3>{{nome}}</h3>
+      <p class="time">{{time}}</p>
+      <p class="posicao">{{posicoes}}</p>
+      <p class="idade">{{idade}} anos</p>
+      <p class="preco">R$ {{preco}}</p>
+      <p class="estoque">Disponível: {{estoque}}</p>
+      <a href="/consumidor/jogador/{{id}}" class="btn btn-primary">Ver Detalhes</a>
+    </div>
+    {{/each}}
+  </div>
+  {{else}}
+  <p class="mensagem-vazia">Nenhum jogador encontrado.</p>
+  {{/if}}
+</div>
