@@ -121,16 +121,25 @@ http://localhost:3000
 
 O sistema já vem com alguns jogadores e categorias pré-cadastrados:
 
-**Categorias:**
-- Times: Flamengo, Palmeiras, São Paulo
-- Posições: Atacante, Meio-campo, Defesa, Goleiro
-- Faixa Etária: Até 25 anos, 26-30 anos, Acima de 30
+**Categorias (Times como categorias principais):**
+- Flamengo
+  - Subcategorias: Atacante, Meio-campo, Defesa, Goleiro, Até 25 anos, 26-30 anos, Acima de 30
+- Palmeiras
+  - Subcategorias: Atacante, Meio-campo, Defesa, Goleiro, Até 25 anos, 26-30 anos, Acima de 30
+- São Paulo
+  - Subcategorias: Atacante, Meio-campo, Defesa, Goleiro, Até 25 anos, 26-30 anos, Acima de 30
+- Cruzeiro
+  - Subcategorias: Atacante, Meio-campo, Defesa, Goleiro, Até 25 anos, 26-30 anos, Acima de 30
+- Corinthians
+  - Subcategorias: Atacante, Meio-campo, Defesa, Goleiro, Até 25 anos, 26-30 anos, Acima de 30
 
 **Jogadores:**
-- Pedro Santos (Flamengo - Atacante)
-- Carlos Almeida (Palmeiras - Meio-campo)
-- Roberto Silva (São Paulo - Zagueiro)
-- João Pereira (Flamengo - Goleiro)
+- Pedro Santos (Flamengo - Atacante - 24 anos)
+- Carlos Almeida (Palmeiras - Meio-campo - 28 anos)
+- Roberto Silva (São Paulo - Zagueiro - 32 anos)
+- João Pereira (Flamengo - Goleiro - 23 anos)
+- Fabio Costa (Cruzeiro - Atacante - 25 anos)
+- Lucas Martins (Corinthians - Meio-campo - 29 anos)
 
 ## Observações
 
