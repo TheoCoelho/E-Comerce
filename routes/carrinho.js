@@ -5,9 +5,9 @@ module.exports = (db) => {
   // Adicionar ao carrinho (AJAX)
   router.post('/adicionar', (req, res) => {
     const { jogadorId, quantidade } = req.body;
-    const jogador = db.jogadores.find(j => j.id === parseInt(jogadorId) && j.ativo);
+    const jogador = db.getJogadorById(parseInt(jogadorId));
     
-    if (!jogador) {
+    if (!jogador || !jogador.ativo) {
       return res.status(404).json({ sucesso: false, mensagem: 'Jogador não encontrado' });
     }
     
@@ -40,9 +40,9 @@ module.exports = (db) => {
   // Adicionar ao carrinho (Formulário sem JS)
   router.post('/adicionar-form', (req, res) => {
     const { jogadorId, quantidade } = req.body;
-    const jogador = db.jogadores.find(j => j.id === parseInt(jogadorId) && j.ativo);
+    const jogador = db.getJogadorById(parseInt(jogadorId));
     
-    if (jogador) {
+    if (jogador && jogador.ativo) {
       const qtd = parseInt(quantidade) || 1;
       
       if (jogador.estoque >= qtd) {
@@ -89,7 +89,7 @@ module.exports = (db) => {
   // Atualizar quantidade (AJAX)
   router.post('/atualizar-quantidade', (req, res) => {
     const { jogadorId, quantidade } = req.body;
-    const jogador = db.jogadores.find(j => j.id === parseInt(jogadorId));
+    const jogador = db.getJogadorById(parseInt(jogadorId));
     
     if (!jogador) {
       return res.status(404).json({ sucesso: false, mensagem: 'Jogador não encontrado' });
@@ -113,7 +113,7 @@ module.exports = (db) => {
     
     const subtotal = jogador.preco * qtd;
     const total = req.session.carrinho.reduce((sum, item) => {
-      const j = db.jogadores.find(j => j.id === item.jogadorId);
+      const j = db.getJogadorById(item.jogadorId);
       return sum + (j.preco * item.quantidade);
     }, 0);
     const quantidadeTotal = req.session.carrinho.reduce((total, item) => total + item.quantidade, 0);
@@ -129,7 +129,7 @@ module.exports = (db) => {
   // Atualizar quantidade (Formulário sem JS)
   router.post('/atualizar-quantidade-form', (req, res) => {
     const { jogadorId, quantidade } = req.body;
-    const jogador = db.jogadores.find(j => j.id === parseInt(jogadorId));
+    const jogador = db.getJogadorById(parseInt(jogadorId));
     
     if (jogador) {
       const qtd = parseInt(quantidade);

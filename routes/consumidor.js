@@ -16,7 +16,8 @@ module.exports = (db) => {
   router.get('/', (req, res) => {
     const { pesquisa, categoria, ordem } = req.query;
     
-    let jogadoresFiltrados = db.jogadores.filter(j => j.ativo);
+    const todosJogadores = db.getAllJogadores();
+    let jogadoresFiltrados = todosJogadores.filter(j => j.ativo);
     
     // Filtro de pesquisa
     if (pesquisa) {
@@ -44,10 +45,12 @@ module.exports = (db) => {
       jogadoresFiltrados.sort((a, b) => b.preco - a.preco);
     }
     
+    const categorias = db.getAllCategorias();
+    
     res.render('consumidor/produtos', { 
       title: 'Jogadores Disponíveis',
       jogadores: jogadoresFiltrados,
-      categorias: db.categorias,
+      categorias,
       pesquisa,
       categoria,
       ordem
@@ -56,9 +59,9 @@ module.exports = (db) => {
 
   // Detalhes do jogador
   router.get('/jogador/:id', (req, res) => {
-    const jogador = db.jogadores.find(j => j.id === parseInt(req.params.id) && j.ativo);
+    const jogador = db.getJogadorById(parseInt(req.params.id));
     
-    if (!jogador) {
+    if (!jogador || !jogador.ativo) {
       return res.redirect('/consumidor');
     }
     
@@ -71,7 +74,7 @@ module.exports = (db) => {
   // Ver carrinho
   router.get('/carrinho', (req, res) => {
     const itensCarrinho = req.session.carrinho.map(item => {
-      const jogador = db.jogadores.find(j => j.id === item.jogadorId);
+      const jogador = db.getJogadorById(item.jogadorId);
       return {
         ...item,
         jogador,
@@ -91,7 +94,7 @@ module.exports = (db) => {
   // Finalizar compra
   router.post('/finalizar-compra', (req, res) => {
     const itensCarrinho = req.session.carrinho.map(item => {
-      const jogador = db.jogadores.find(j => j.id === item.jogadorId);
+      const jogador = db.getJogadorById(item.jogadorId);
       return {
         jogadorId: item.jogadorId,
         jogadorNome: jogador.nome,
@@ -109,31 +112,31 @@ module.exports = (db) => {
     
     // Atualizar estoque
     itensCarrinho.forEach(item => {
-      const jogador = db.jogadores.find(j => j.id === item.jogadorId);
+      const jogador = db.getJogadorById(item.jogadorId);
       if (jogador) {
-        jogador.estoque -= item.quantidade;
+        db.updateEstoqueJogador(item.jogadorId, jogador.estoque - item.quantidade);
       }
     });
     
     // Criar compra
     const compra = {
-      id: db.proximoIdCompra++,
-      data: new Date(),
+      usuario: req.session.usuario.tipo,
+      data: new Date().toISOString(),
       itens: itensCarrinho,
       total
     };
     
-    db.compras.push(compra);
+    const compraId = db.insertCompra(compra);
     
     // Limpar carrinho
     req.session.carrinho = [];
     
-    res.redirect(`/consumidor/compra/${compra.id}`);
+    res.redirect(`/consumidor/compra/${compraId}`);
   });
 
   // Ver detalhes da compra
   router.get('/compra/:id', (req, res) => {
-    const compra = db.compras.find(c => c.id === parseInt(req.params.id));
+    const compra = db.getCompraById(parseInt(req.params.id));
     
     if (!compra) {
       return res.redirect('/consumidor/compras');
@@ -147,9 +150,11 @@ module.exports = (db) => {
 
   // Ver todas as compras
   router.get('/compras', (req, res) => {
+    const compras = db.getAllCompras();
+    
     res.render('consumidor/compras', { 
       title: 'Minhas Compras',
-      compras: db.compras
+      compras
     });
   });
 

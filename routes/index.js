@@ -4,7 +4,9 @@ const router = express.Router();
 module.exports = (db) => {
   // Página inicial
   router.get('/', (req, res) => {
-    const jogadoresAtivos = db.jogadores.filter(j => j.ativo);
+    const todosJogadores = db.getAllJogadores();
+    const jogadoresAtivos = todosJogadores.filter(j => j.ativo);
+    
     res.render('index', { 
       title: 'Mercado da Bola - Início',
       jogadores: jogadoresAtivos.slice(0, 6)

@@ -1,0 +1,167 @@
+<div class="form-page">
+  <h2>{{#if jogador}}Editar{{else}}Adicionar{{/if}} Jogador</h2>
+
+  <form action="{{#if jogador}}/vendedor/jogadores/editar/{{jogador.id}}{{else}}/vendedor/jogadores/novo{{/if}}" method="POST" class="form">
+    <div class="form-group">
+      <label for="nome">Nome do Jogador:</label>
+      <input type="text" id="nome" name="nome" value="{{jogador.nome}}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="descricao">Descrição:</label>
+      <textarea id="descricao" name="descricao" rows="4" required>{{jogador.descricao}}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="preco">Preço (R$):</label>
+      <input type="number" id="preco" name="preco" value="{{jogador.preco}}" required min="0" step="0.01">
+    </div>
+
+    <div class="form-group">
+      <label>Time (selecione apenas um):</label>
+      <div class="radio-group">
+        {{#each categorias}}
+          {{#unless pai}}
+            <label>
+              <input type="radio" name="time" value="{{id}}" required
+                {{#if ../jogador}}
+                  {{#each ../jogador.categorias}}
+                    {{#if (eq this ../id)}}checked{{/if}}
+                  {{/each}}
+                {{/if}}>
+              {{nome}}
+            </label>
+          {{/unless}}
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Posição(ões) (pode selecionar várias):</label>
+      <div class="checkbox-group" id="posicoes-group">
+        <!-- Serão carregadas dinamicamente baseado no time selecionado -->
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Faixa Etária (selecione apenas uma):</label>
+      <div class="radio-group" id="idade-group">
+        <!-- Serão carregadas dinamicamente baseado no time selecionado -->
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <a href="/vendedor/jogadores" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  const categorias = {{{json categorias}}};
+  const jogadorCategorias = {{#if jogador}}{{{json jogador.categorias}}}{{else}}[]{{/if}};
+
+  // Mapear posições e idades por categoria
+  const posicoesMap = {
+    'Atacante': [6, 13, 20, 27, 34],
+    'Meio-campo': [7, 14, 21, 28, 35],
+    'Defesa': [8, 15, 22, 29, 36],
+    'Goleiro': [9, 16, 23, 30, 37]
+  };
+
+  const idadesMap = {
+    'Até 25 anos': [10, 17, 24, 31, 38],
+    '26-30 anos': [11, 18, 25, 32, 39],
+    'Acima de 30': [12, 19, 26, 33, 40]
+  };
+
+  function atualizarSubcategorias() {
+    const timeRadios = document.querySelectorAll('input[name="time"]');
+    let timeSelecionado = null;
+
+    timeRadios.forEach(radio => {
+      if (radio.checked) {
+        timeSelecionado = parseInt(radio.value);
+      }
+    });
+
+    if (!timeSelecionado) {
+      document.getElementById('posicoes-group').innerHTML = '<p style="color: #999;">Selecione um time primeiro</p>';
+      document.getElementById('idade-group').innerHTML = '<p style="color: #999;">Selecione um time primeiro</p>';
+      return;
+    }
+
+    // Filtrar subcategorias do time selecionado
+    const subcategorias = categorias.filter(c => c.pai === timeSelecionado);
+
+    // Separar posições e idades
+    const posicoes = subcategorias.filter(c => 
+      ['Atacante', 'Meio-campo', 'Defesa', 'Goleiro'].includes(c.nome)
+    );
+    const idades = subcategorias.filter(c => 
+      ['Até 25 anos', '26-30 anos', 'Acima de 30'].includes(c.nome)
+    );
+
+    // Renderizar posições (checkboxes - pode selecionar várias)
+    let posicoesHtml = '';
+    posicoes.forEach(pos => {
+      const checked = jogadorCategorias.includes(pos.id) ? 'checked' : '';
+      posicoesHtml += `
+        <label>
+          <input type="checkbox" name="posicoes" value="${pos.id}" ${checked}>
+          ${pos.nome}
+        </label>
+      `;
+    });
+    document.getElementById('posicoes-group').innerHTML = posicoesHtml || '<p>Nenhuma posição disponível</p>';
+
+    // Renderizar idades (radio - seleciona apenas uma)
+    let idadesHtml = '';
+    idades.forEach(idade => {
+      const checked = jogadorCategorias.includes(idade.id) ? 'checked' : '';
+      idadesHtml += `
+        <label>
+          <input type="radio" name="idade" value="${idade.id}" required ${checked}>
+          ${idade.nome}
+        </label>
+      `;
+    });
+    document.getElementById('idade-group').innerHTML = idadesHtml || '<p>Nenhuma faixa etária disponível</p>';
+  }
+
+  // Atualizar quando time for selecionado
+  document.addEventListener('DOMContentLoaded', function() {
+    const timeRadios = document.querySelectorAll('input[name="time"]');
+    timeRadios.forEach(radio => {
+      radio.addEventListener('change', atualizarSubcategorias);
+    });
+
+    // Carregar categorias se já houver um time selecionado
+    atualizarSubcategorias();
+  });
+
+  // Validar formulário antes de enviar
+  document.querySelector('form').addEventListener('submit', function(e) {
+    const timeChecked = document.querySelector('input[name="time"]:checked');
+    const posicoesChecked = document.querySelectorAll('input[name="posicoes"]:checked');
+    const idadeChecked = document.querySelector('input[name="idade"]:checked');
+
+    if (!timeChecked) {
+      alert('Por favor, selecione um time.');
+      e.preventDefault();
+      return;
+    }
+
+    if (posicoesChecked.length === 0) {
+      alert('Por favor, selecione pelo menos uma posição.');
+      e.preventDefault();
+      return;
+    }
+
+    if (!idadeChecked) {
+      alert('Por favor, selecione uma faixa etária.');
+      e.preventDefault();
+      return;
+    }
+  });
+</script>

@@ -10,6 +10,7 @@ Sistema de e-commerce desenvolvido para compra e venda de jogadores de futebol.
 - **Express Session** - Gerenciamento de sessões
 - **Body Parser** - Parse de requisições HTTP
 - **Cookie Parser** - Parse de cookies
+- **Better-SQLite3** - Banco de dados SQLite (persistente)
 
 ## Funcionalidades
 
@@ -141,9 +142,42 @@ O sistema já vem com alguns jogadores e categorias pré-cadastrados:
 - Fabio Costa (Cruzeiro - Atacante - 25 anos)
 - Lucas Martins (Corinthians - Meio-campo - 29 anos)
 
+## Banco de Dados
+
+O sistema utiliza **SQLite** para armazenamento persistente de dados. O arquivo do banco é `ecommerce.db` e é criado automaticamente na primeira execução.
+
+### Estrutura do Banco
+
+- **categorias**: Armazena categorias e subcategorias (com relacionamento pai-filho)
+- **jogadores**: Informações dos jogadores (nome, preço, estoque, etc.)
+- **jogador_categorias**: Relacionamento muitos-para-muitos entre jogadores e categorias
+- **compras**: Histórico de compras realizadas
+- **compra_itens**: Itens de cada compra
+
+### Visualizando o Banco de Dados
+
+Para visualizar e explorar o banco de dados SQLite, você pode usar:
+
+1. **DB Browser for SQLite** (Recomendado)
+   - Download: https://sqlitebrowser.org/
+   - Abra o arquivo `ecommerce.db` no programa
+   - Interface gráfica completa para visualizar tabelas, executar queries, etc.
+
+2. **VS Code com extensão SQLite**
+   - Instale a extensão "SQLite" no VS Code
+   - Clique com botão direito no arquivo `ecommerce.db` e selecione "Open Database"
+
+3. **Linha de comando SQLite**
+   ```bash
+   sqlite3 ecommerce.db
+   .tables          # Lista todas as tabelas
+   .schema          # Mostra a estrutura das tabelas
+   SELECT * FROM jogadores;  # Consulta exemplo
+   ```
+
 ## Observações
 
-- O banco de dados é em memória, ou seja, os dados são perdidos quando o servidor é reiniciado
+- ✅ **Os dados agora são persistentes** - não são perdidos ao reiniciar o servidor
 - As imagens dos jogadores usam placeholders
 - O sistema não possui autenticação real (apenas simulação de tipos de usuário)
 - Todas as funcionalidades obrigatórias foram implementadas
